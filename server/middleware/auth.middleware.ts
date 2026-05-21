@@ -17,6 +17,7 @@ const verifyToken = async (req: AuthRequest, res: Response, next: NextFunction) 
       throw new ApiError("Invalid access token", 401);
 
     req.user = user;
+    next();
 
   } catch (error) {
     next(error);

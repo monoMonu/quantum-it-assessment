@@ -7,6 +7,8 @@ import App from "./App";
 import { AuthLayout } from "./pages/auth/AuthLayout";
 import SignInForm from "./pages/auth/signin/SignInForm";
 import SignUpForm from "./pages/auth/signup/SignUpForm";
+import ProtectedLayout from "./pages/ProtectedLayout";
+import Home from "./pages/Home";
 
 const router = createBrowserRouter([
   {
@@ -25,6 +27,16 @@ const router = createBrowserRouter([
         path: "signup",
         element: <SignUpForm />
       },
+    ]
+  },
+  {
+    path: "/home",
+    element: <ProtectedLayout />,
+    children: [
+      {
+        path: '',
+        element: <Home />
+      }
     ]
   },
 ]);

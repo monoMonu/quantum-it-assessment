@@ -1,20 +1,11 @@
-import { useEffect, useState } from 'react'
-import SignInForm from './pages/auth/signin/SignInForm'
-import SignUpForm from './pages/auth/signup/SignUpForm'
-import ProtectedPage from './pages/ProtectedPage'
-
 function App() {
-  const [path, setPath] = useState(window.location.pathname)
-
-  useEffect(() => {
-    const onPop = () => setPath(window.location.pathname)
-    window.addEventListener('popstate', onPop)
-    return () => window.removeEventListener('popstate', onPop)
-  }, [])
-
-  if (path === '/auth/signup') return <SignUpForm />
-  if (path === '/protected') return <ProtectedPage />
-  return <SignInForm />
+  return (
+    <div className='flex justify-center items-center min-h-screen'>
+      <a href='/auth/signin' className="bg-red-300 text-white rounded-b-md p-3 px-6">
+        Sign In
+      </a>
+    </div>
+  )
 }
 
 export default App

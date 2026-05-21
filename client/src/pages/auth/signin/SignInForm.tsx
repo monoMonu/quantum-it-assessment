@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import { API_BASE } from '../../../lib/api'
 import { FaUser } from "react-icons/fa";
 import { IoIosLock } from "react-icons/io";
@@ -6,9 +7,14 @@ import { IoIosLock } from "react-icons/io";
 const SignInForm = () => {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
+  const navigate = useNavigate()
 
   const handleSubmit = async (e: any) => {
     e.preventDefault()
+    setError(null)
+    setLoading(true)
     try {
       const res = await fetch(`${API_BASE}/auth/signin`, {
         method: 'POST',
@@ -19,16 +25,24 @@ const SignInForm = () => {
 
       if (!res.ok) {
         const text = await res.text()
-        throw new Error(`Sign in failed: ${res.status} ${text}`)
+        let msg = `Sign in failed: ${res.status}`
+        try {
+          const json = JSON.parse(text)
+          msg = json.message || msg
+        } catch (e) {
+          if (text) msg = `${msg} ${text}`
+        }
+        setError(msg)
+        return
       }
 
-      const data = await res.json()
-      if (data.token) localStorage.setItem('token', data.token)
-      window.history.pushState({}, '', '/protected')
-      window.dispatchEvent(new PopStateEvent('popstate'))
+      await res.json()
+      navigate('/home')
     } catch (err: any) {
       console.error(err)
-      alert(err.message || 'Sign in error')
+      setError(err.message || 'Sign in error')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -74,7 +88,11 @@ const SignInForm = () => {
           <a href="/" className="hover:underline">Forgot your password?</a>
         </div>
 
-        <button type="submit" className="w-full bg-[#3ef5ff] hover:bg-cyan-200 transition-all text-[#162447] py-2.5 mt-5 rounded-md text-lg">LOGIN</button>
+        {error && (
+          <div className="mt-3 text-sm text-red-400 bg-red-900/20 p-2 rounded">{error}</div>
+        )}
+
+        <button disabled={loading} type="submit" className="w-full bg-[#3ef5ff] disabled:opacity-60 hover:bg-cyan-200 transition-all text-[#162447] py-2.5 mt-5 rounded-md text-lg">{loading ? 'LOGGING IN...' : 'LOGIN'}</button>
         <p className="text-gray-400 text-sm text-center mt-0.5">New User? &nbsp;  <a href="/auth/signup" className="hover:underline text-[#3ef5ff]">Create a new account</a></p>
       </form>
     </div>

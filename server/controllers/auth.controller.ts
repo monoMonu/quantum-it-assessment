@@ -94,7 +94,7 @@ export default class AuthController {
   
       const data = validation.data;
   
-      const existingUser = await User.findOne({ email: data.email });
+      const existingUser = await User.findOne({ email: data.email }).select('+password');
       if(!existingUser) {
         throw new ApiError("User with this email doesn't exist.", 404);
       }

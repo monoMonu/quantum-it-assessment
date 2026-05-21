@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import { FaUser } from "react-icons/fa";
 import { IoIosLock } from "react-icons/io";
 import { API_BASE } from '../../../lib/api'
 import { MdOutlineDateRange, MdOutlineEmail } from 'react-icons/md';
 
 const SignUpForm = () => {
+  const navigate = useNavigate()
   const [name, setName] = useState('')
   const [dob, setDob] = useState('')
   const [email, setEmail] = useState('')
@@ -37,10 +39,8 @@ const SignUpForm = () => {
         return
       }
 
-      const data = await res.json()
-      if (data.token) localStorage.setItem('token', data.token)
-      window.history.pushState({}, '', '/protected')
-      window.dispatchEvent(new PopStateEvent('popstate'))
+      await res.json()
+      navigate('/home')
     } catch (err: any) {
       console.error(err)
       setError(err.message || 'Signup error')
